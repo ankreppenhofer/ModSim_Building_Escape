@@ -1,0 +1,601 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Building Escape Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column on a faint 0.5 m survey grid; the three map colours of the spec (floor, wall, exit red) carry the palette, blue marks the floor field. */
+:root {
+  --bg: #f2f4f8;
+  --grid: #e4e8ef;
+  --surface: #ffffff;
+  --ink: #17202d;
+  --muted: #586579;
+  --line: #d3d9e3;
+  --exit: #c4352b;
+  --field: #2b6cb0;
+  --floor: #ffffff;
+  --wallc: #17202d;
+  --tint: #eaf1f9;
+  --warn: #8a5a00;
+  --warn-bg: #fbf3df;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --grid: #171e29; --surface: #19212d; --ink: #e5eaf1; --muted: #9ba8ba;
+    --line: #2d3848; --exit: #f0705f; --field: #6fadea; --floor: #273344; --wallc: #05080c;
+    --tint: #1c2a3b; --warn: #e9c46a; --warn-bg: #2a2516; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --grid: #171e29; --surface: #19212d; --ink: #e5eaf1; --muted: #9ba8ba;
+  --line: #2d3848; --exit: #f0705f; --field: #6fadea; --floor: #273344; --wallc: #05080c;
+  --tint: #1c2a3b; --warn: #e9c46a; --warn-bg: #2a2516; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+section, header { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.1rem, 7vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; padding-top: 8px; border-top: 2px solid var(--ink); }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p, ul, ol, dl { margin: 0; }
+p, li { max-width: 68ch; }
+ul, ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
+a { color: var(--field); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--field); outline-offset: 2px; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.13rem; }
+.muted { color: var(--muted); }
+.exitc { color: var(--exit); font-weight: 600; }
+code, .m { font-family: var(--mono); font-size: 0.92em; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.92rem; }
+
+.eq {
+  font-family: var(--mono); font-size: 0.95rem; background: var(--surface); border: 1px solid var(--line);
+  padding: 14px 16px; overflow-x: auto; white-space: nowrap;
+}
+.note { background: var(--tint); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.note.open { background: var(--warn-bg); }
+.tag { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--field); font-weight: 500; }
+.note.open .tag { color: var(--warn); }
+
+ol.pipe { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; counter-reset: p; }
+ol.pipe li { background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; max-width: none; }
+ol.pipe .t { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+ol.pipe strong { font-family: var(--display); font-weight: 600; }
+ol.pipe span.d { font-size: 0.9rem; color: var(--muted); }
+
+dl.terms { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 10px 20px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; min-width: 0; }
+@media (max-width: 520px) { dl.terms { grid-template-columns: 1fr; gap: 2px; } dl.terms dd { margin-bottom: 10px; } }
+
+.widget { background: var(--surface); border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.widget .cap { font-size: 0.9rem; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+button {
+  font: 500 0.9rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--ink);
+  padding: 7px 12px; cursor: pointer;
+}
+button:hover { background: var(--tint); }
+button:disabled { opacity: 0.45; cursor: default; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; }
+.status { font-family: var(--mono); font-size: 0.85rem; min-height: 1.4em; }
+.svgwrap { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; min-width: 300px; }
+svg .wall { fill: var(--wallc); }
+svg .floor { fill: var(--floor); stroke: var(--line); stroke-width: 1; }
+svg .exit { fill: var(--exit); }
+svg .heat { fill: var(--field); }
+svg .chg { fill: none; stroke: var(--exit); stroke-width: 2.5; }
+svg text { font-family: var(--mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+svg text.onexit { fill: var(--floor); font-weight: 500; }
+svg .arr { stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round; }
+svg .arrh { fill: var(--ink); }
+
+.slider { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.slider output { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--field); }
+
+.nbwrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.nb { display: grid; grid-template-columns: repeat(3, 76px); grid-auto-rows: 76px; gap: 3px; }
+.nb div { position: relative; background: var(--floor); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.nb div i { position: absolute; inset: 0; background: var(--field); }
+.nb div b, .nb div small { position: relative; }
+.nb div b { font-weight: 500; font-size: 1rem; }
+.nb div small { font-size: 0.7rem; color: var(--muted); }
+.nb .me { background: var(--wallc); color: var(--floor); border-radius: 50%; font-size: 0.72rem; border: 6px solid var(--surface); }
+.nbside { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; min-width: 200px; flex: 1; }
+.nbside .row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.nbside .row span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.bars { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; font-family: var(--mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.bars .track { height: 14px; background: var(--bg); border: 1px solid var(--line); }
+.bars .fill { height: 100%; background: var(--exit); width: 0; }
+
+.task { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.task .num { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--exit); }
+.task dl { display: grid; grid-template-columns: 92px 1fr; gap: 10px 16px; }
+.task dt { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+.task dd { margin: 0; min-width: 0; }
+.task dd ul { gap: 4px; }
+@media (max-width: 520px) { .task dl { grid-template-columns: 1fr; gap: 2px; } .task dd { margin-bottom: 8px; } }
+
+ol.steps { gap: 10px; }
+ol.q { gap: 12px; }
+ol.q li strong { display: block; }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="page">
+
+<header>
+  <span class="eyebrow">TU Wien · Modelling and Simulation · project spec, explained</span>
+  <h1>Building Escape</h1>
+  <p class="lede">You simulate people leaving a building. A floor plan is turned into a grid of 0.5&nbsp;m cells, every cell learns its walking distance to the nearest exit, and agents then step from cell to cell toward lower distances while getting in each other's way at the doors. The number you care about in the end is how long the building takes to empty, and how that depends on the layout.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#overview">Overview</a>
+    <a href="#terms">Terms</a>
+    <a href="#sff">Floor field</a>
+    <a href="#move">Movement</a>
+    <a href="#conflict">Conflicts</a>
+    <a href="#tasks">The six tasks</a>
+    <a href="#open">Open questions</a>
+  </nav>
+</header>
+
+<section id="overview">
+  <h2>What you are building</h2>
+  <p>The model comes from Tanimoto et al. (2010), a paper on the bottleneck effect at emergency exits. It has two parts. The <strong>initialisation</strong> reads the map, computes the distance field and places the agents. The <strong>dynamics</strong> repeat one rule every time step until everyone is out. The six tasks follow that order, and each one needs the result of the one before.</p>
+  <ol class="pipe">
+    <li><span class="t">Task 1</span><strong>Map and floor field</strong><span class="d">Draw floor plans, compute distance to exit for every cell, plot it.</span></li>
+    <li><span class="t">Task 2</span><strong>Agent simulation</strong><span class="d">Implement the movement and collision rules, animate them.</span></li>
+    <li><span class="t">Task 3</span><strong>A robustness measure</strong><span class="d">Decide what to measure and repeat runs many times.</span></li>
+    <li><span class="t">Task 4</span><strong>Experiments</strong><span class="d">Vary k, ξ and the layout, see what changes.</span></li>
+    <li><span class="t">Task 5</span><strong>More realism</strong><span class="d">Real building, different people, smarter behaviour.</span></li>
+    <li><span class="t">Task 6</span><strong>Protocol</strong><span class="d">Write everything up.</span></li>
+  </ol>
+  <p>The model has only two tunable parameters. <span class="m">k</span> says how strongly agents follow the shortest route. <span class="m">ξ</span> (xi) says how often agents who want the same cell block each other. Most of the interesting results in Tasks 3 and 4 come from how these two interact at a narrow door.</p>
+</section>
+
+<section id="terms">
+  <h2>Terms the spec assumes</h2>
+  <dl class="terms">
+    <dt>Cellular automaton</dt><dd>Space is a grid, time moves in steps, and each cell's next state follows from a local rule. Here the cell states are wall, exit, empty floor, or floor with a person on it.</dd>
+    <dt>Agent-based model</dt><dd>Individual actors each follow their own rule. Here every person is an agent with a position. The spec calls the model both, because the agents live on a cellular grid.</dd>
+    <dt>Moore neighbourhood</dt><dd>The eight cells around a cell, diagonals included. The alternative, four cells without diagonals, is the von Neumann neighbourhood.</dd>
+    <dt>Static floor field (SFF)</dt><dd>A matrix <span class="m">S</span> with the same shape as the map. <span class="m">S<sub>i,j</sub></span> is the walking distance in metres from cell (i, j) to the nearest exit. "Static" because it depends only on the walls and never changes during a run.</dd>
+    <dt>Monte Carlo simulation</dt><dd>Running a random model many times with different random numbers and looking at the distribution of the results instead of a single run.</dd>
+  </dl>
+</section>
+
+<section id="sff">
+  <h2>The static floor field</h2>
+  <p>The input is an image with three colours. White is floor, black is wall or obstacle, <span class="exitc">red is exit</span>. One pixel is one cell of 0.5&nbsp;m × 0.5&nbsp;m, so each cell holds at most one person and the densest possible crowd is 4 people per m². Maps are small images: a 30&nbsp;m × 20&nbsp;m floor is only 60 × 40 pixels, and a 1&nbsp;m door is 2 pixels wide.</p>
+  <p>The field is built outward from the exits, like water spreading from a source:</p>
+  <ol class="steps">
+    <li>Set <span class="m">S = 0</span> on every red cell and <span class="m">S = ∞</span> everywhere else.</li>
+    <li>Take every white cell that has at least one neighbour with a finite value. For each, compute a candidate value from its neighbours: the smallest straight neighbour plus 0.5&nbsp;m, or the smallest diagonal neighbour plus 0.707&nbsp;m, whichever is less.</li>
+    <li>Only after all candidates are computed, write them into <span class="m">S</span> at once. This is what the spec means by updating simultaneously.</li>
+    <li>Repeat steps 2 and 3 until a full pass changes nothing.</li>
+  </ol>
+  <div class="eq">q<sub>i,j</sub> = min( min(S<sub>i±1,j</sub>, S<sub>i,j±1</sub>) + 1/2 ,&nbsp; min(S<sub>i±1,j±1</sub>) + √2/2 )</div>
+  <p>The added numbers are the distances between cell centres: 0.5&nbsp;m to a straight neighbour, 0.5·√2 ≈ 0.707&nbsp;m to a diagonal one. Walls stay at ∞, and so does any room with no route to an exit.</p>
+
+  <div class="widget">
+    <h3>Watch the field grow</h3>
+    <div class="controls">
+      <button id="sff-reset" type="button">Restart from the exit</button>
+      <button id="sff-step" type="button">One pass</button>
+      <button id="sff-play" type="button">Play</button>
+      <label class="chk"><input type="checkbox" id="sff-arrows"> Show arrows instead of numbers</label>
+    </div>
+    <div class="status" id="sff-status" aria-live="polite"></div>
+    <div class="svgwrap"><svg id="sff-svg" role="img" aria-label="Static floor field on a small example map with two rooms and one exit"></svg></div>
+    <p class="cap">A 6&nbsp;m × 4.5&nbsp;m example with two rooms, one connecting door and one exit on the right. Numbers are metres to the exit. Cells outlined in red changed in the last pass. The arrows are the negative gradient of S from Task 1: backward differences, with a forward difference where the backward neighbour is a wall.</p>
+  </div>
+
+  <div class="note">
+    <span class="tag">Things to notice</span>
+    <ul>
+      <li>The left room's values bend around the dividing wall. S is a walking distance, not a straight-line distance.</li>
+      <li>In open space the contour lines are octagons, not circles, because movement is limited to eight directions. A cell that is <span class="m">a</span> cells away along one axis and <span class="m">b ≤ a</span> along the other gets 0.5·(a + 0.414·b) metres. That overestimates the true distance by up to about 8%. This is a property of the model, not a bug in your code.</li>
+      <li>The procedure is a shortest-path computation on a grid graph. Dijkstra's algorithm or a breadth-first wavefront gives the same field and is a good independent check of your result.</li>
+      <li>The field is computed once per floor plan and reused for every simulation run. That is why the spec asks for a file format to store it.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <span class="tag">Interpretation, not in the spec</span>
+    <p>Keep recomputing cells that already have a finite value. A cell is first reached by the route with the fewest steps, and around obstacles that is not always the shortest one in metres. A later pass can lower the value. Stopping only when a whole pass changes nothing handles this correctly.</p>
+  </div>
+</section>
+
+<section id="move">
+  <h2>How an agent chooses its next cell</h2>
+  <p>After the field exists, agents are placed on random white cells, one per cell at most. Then time runs in equal steps, and in each step all agents act at once. Every agent still in the building looks at its eight neighbours and gives each a weight:</p>
+  <div class="eq">P<sub>a,b</sub> = exp( −k · S<sub>i+a, j+b</sub> ) &nbsp;&nbsp; for a, b ∈ {−1, 0, 1}, not both zero</div>
+  <p>It then draws one neighbour at random with probability proportional to the weights. A lower S means a larger weight, so cells closer to the exit are preferred. Walls have S = ∞, weight 0, and are never chosen. The agent's own cell is not an option, so it always tries to move.</p>
+
+  <div class="widget">
+    <h3>What k does</h3>
+    <div class="slider">
+      <label for="k-slider">k</label>
+      <input type="range" id="k-slider" min="0" max="12" step="0.5" value="3">
+      <output id="k-out" for="k-slider"></output>
+    </div>
+    <div class="nbwrap">
+      <div class="nb" id="nb" aria-label="Move probabilities for the eight neighbouring cells"></div>
+      <div class="nbside" id="nb-side"></div>
+    </div>
+    <p class="cap">An agent on open floor with the exit far away to the right. Each cell shows the probability of being chosen and its distance difference to the agent's cell in metres.</p>
+  </div>
+
+  <div class="note">
+    <span class="tag">Things to notice</span>
+    <ul>
+      <li>At <span class="m">k = 0</span> all eight directions are equally likely and the agent wanders randomly. As k grows it walks more and more directly. k is a knob for how well people know the way.</li>
+      <li>Neighbouring cells differ by only a fraction of a metre, so k has to be fairly large before agents look purposeful. At <span class="m">k = 1</span> the agent steps straight toward the exit only about 22% of the time.</li>
+      <li>Only differences in S matter. Subtracting the same number from all eight values leaves the probabilities unchanged.</li>
+    </ul>
+  </div>
+  <div class="note open">
+    <span class="tag">Two notation traps in the spec</span>
+    <ul>
+      <li>The formula in the PDF uses <span class="m">k</span> twice: as the row offset of the neighbour and as the model parameter. The k in the exponent is the parameter. This page writes the offsets as a and b.</li>
+      <li><span class="m">N</span> is both the image width (M × N pixels) and the number of agents. Use different names in your code and protocol.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <span class="tag">Practical, for later</span>
+    <p>Far from the exit, <span class="m">exp(−k·S)</span> becomes so small that a computer rounds it to zero. With k = 10 that happens beyond roughly 70&nbsp;m, and all eight weights become 0. Subtracting the smallest neighbouring S before taking the exponential avoids this and gives identical probabilities.</p>
+  </div>
+</section>
+
+<section id="conflict">
+  <h2>What happens when several agents want the same cell</h2>
+  <p>All agents choose first. Then each target cell is looked at. If exactly one agent wants it, that agent moves. If <span class="m">n &gt; 1</span> agents want it, there are two outcomes:</p>
+  <ul>
+    <li>With probability <span class="m">μ(n)</span> they block each other and <strong>nobody</strong> moves.</li>
+    <li>Otherwise one of the n agents is picked at random and moves. The others stay where they are.</li>
+  </ul>
+  <div class="eq">μ(n) = 1 − (1 − ξ)<sup>n</sup> − n · ξ · (1 − ξ)<sup>n−1</sup></div>
+  <p>The formula has a simple reading. Imagine each of the n agents pushes forward with probability ξ, independently. The first subtracted term is the chance that nobody pushes, the second the chance that exactly one does. What is left, μ, is the chance that <strong>two or more push at once</strong>, and that is when they jam.</p>
+
+  <div class="widget">
+    <h3>What ξ does</h3>
+    <div class="slider">
+      <label for="xi-slider">ξ</label>
+      <input type="range" id="xi-slider" min="0" max="1" step="0.05" value="0.3">
+      <output id="xi-out" for="xi-slider"></output>
+    </div>
+    <div class="bars" id="xi-bars"></div>
+    <p class="cap">Probability that a contested cell stays empty this step, for n = 2 to 8 competing agents. Eight is the maximum, because a cell has eight neighbours.</p>
+  </div>
+
+  <div class="note">
+    <span class="tag">Things to notice</span>
+    <ul>
+      <li>At <span class="m">ξ = 0</span> conflicts never block and one agent always gets through. At <span class="m">ξ = 1</span> every conflict blocks. For two agents, μ = ξ².</li>
+      <li>μ grows with n. The more people press toward one cell, the more likely that none of them gets it. This is how the model produces clogging at doors, and it is the bottleneck effect in the title of the source paper.</li>
+      <li>An agent that moves onto a cell with S = 0 has left the building and is removed. Exit cells are therefore always free again in the next step, but they are also the cells with the most competition.</li>
+    </ul>
+  </div>
+
+  <h3>One time step, in order</h3>
+  <ol class="steps">
+    <li>Every remaining agent draws a target cell from its eight neighbours using the weights above.</li>
+    <li>Agents are grouped by target cell.</li>
+    <li>For each target: one candidate moves directly. With several candidates, block everyone with probability μ(n), otherwise move one random winner.</li>
+    <li>Agents now standing on an exit cell are removed.</li>
+    <li>The step counter goes up by one. The run ends when no agents are left.</li>
+  </ol>
+</section>
+
+<section id="tasks">
+  <h2>The six tasks</h2>
+
+  <div class="task">
+    <span class="num">Task 1</span>
+    <h3>Maps, floor field, vector field</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Draw several fictional floor plans. Write a program that computes the SFF. Store computed fields in a file format of your choice. Visualise the field. Compute the differences <span class="m">S<sub>i,j</sub> − S<sub>i−1,j</sub></span> and <span class="m">S<sub>i,j</sub> − S<sub>i,j−1</sub></span> and plot them as a vector field pointing to the exits.</dd>
+      <dt>Done when</dt>
+      <dd>You have a handful of maps, a heat map of S for each, an arrow plot for each, and files from which the simulation can load S without recomputing it.</dd>
+      <dt>Watch for</dt>
+      <dd><ul>
+        <li>Image editors blur edges. Anti-aliasing and JPEG compression create pixels that are neither white, black nor red. Draw with a hard pencil tool and save as PNG.</li>
+        <li>The gradient points toward larger S, which is away from the exit. To get arrows toward the exits, plot its negative.</li>
+        <li>Differences involving a wall are ∞ − something. Those cells need a rule, for example using the neighbour on the other side.</li>
+        <li>Matrix index i runs downward, plot axes usually run upward. Arrow plots are easily mirrored by accident.</li>
+      </ul></dd>
+    </dl>
+  </div>
+
+  <div class="task">
+    <span class="num">Task 2</span>
+    <h3>The agent-based simulation</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Implement placement, movement and the collision rule exactly as defined. Produce an animation and use it to check that the behaviour is reasonable.</dd>
+      <dt>Done when</dt>
+      <dd>An animation like Figure 1 of the spec: dots that drift to the exits, queue in front of doors and disappear, until the building is empty.</dd>
+      <dt>Watch for</dt>
+      <dd><ul>
+        <li>"Simultaneously" means every agent decides based on the same old state. Moving agents one after another in a loop is a different model.</li>
+        <li>Place agents only on cells with finite S. An agent in a sealed room has eight weights of zero and can never leave.</li>
+        <li>Useful checks: no agent on a wall, never two agents on one cell, the agent count never rises, and a single agent with large k needs about as many steps as its route has cells.</li>
+      </ul></dd>
+    </dl>
+  </div>
+
+  <div class="task">
+    <span class="num">Task 3</span>
+    <h3>Measuring escape-robustness</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Propose a number that says how well a floor plan supports evacuation. Because start positions and every step are random, one run means little. You must repeat runs and report statistics.</dd>
+      <dt>Done when</dt>
+      <dd>You have a defined measure, a justified number of repetitions, and a result with its spread for at least one map.</dd>
+      <dt>Ideas</dt>
+      <dd><ul>
+        <li>Total evacuation time: steps until the last agent is out. Report mean, standard deviation and a high percentile over all runs.</li>
+        <li>Time until 90% or 95% are out. Less sensitive to one straggler wandering around at low k.</li>
+        <li>The evacuation curve: number of people out versus time, averaged over runs.</li>
+        <li>Flow through each exit in people per step per door cell, and the number of blocked conflicts.</li>
+        <li>Robustness in the literal sense: how much the result degrades with more people, a different start distribution, or one exit closed.</li>
+      </ul></dd>
+      <dt>Watch for</dt>
+      <dd>The uncertainty of a mean over R runs shrinks with 1/√R. Four times as many runs halve the error bar. Save the random seed of each run so results can be reproduced.</dd>
+    </dl>
+  </div>
+
+  <div class="task">
+    <span class="num">Task 4</span>
+    <h3>Parameter and layout study</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Vary ξ and k and describe their effect in words and in numbers. Then change the interior of one floor plan and find out which structures help or hinder evacuation.</dd>
+      <dt>Done when</dt>
+      <dd>You can show, for example, a grid of mean evacuation times over (k, ξ), and a comparison of several layout variants with the measure from Task 3.</dd>
+      <dt>Ideas</dt>
+      <dd><ul>
+        <li>Layout variants: door width, number and position of exits, corridor width, a second door per room, dead ends.</li>
+        <li>An obstacle placed shortly before an exit. In the evacuation literature this can speed up the outflow, because it reduces the number of people competing for the door cells.</li>
+        <li>Hypothesis worth testing: a very high k may not be the fastest. If everyone picks the single best cell, there are more conflicts than when choices are slightly spread out.</li>
+      </ul></dd>
+    </dl>
+  </div>
+
+  <div class="task">
+    <span class="num">Task 5</span>
+    <h3>Making the model more realistic</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Extend the model in directions of your choice. The spec names: a real building's floor plan, a realistic start distribution, differences between agents, more goal-oriented behaviour.</dd>
+      <dt>Ideas</dt>
+      <dd><ul>
+        <li>Start distribution: people sit in rooms and lecture halls, not uniformly on corridors.</li>
+        <li>Heterogeneity: individual k or ξ, slower agents that only move every second step, a reaction delay before starting.</li>
+        <li>Goal-oriented behaviour: letting agents stand still instead of stepping back, avoiding occupied cells, choosing a less crowded exit instead of the nearest one.</li>
+        <li>A real floor plan has to be redrawn at 0.5&nbsp;m per pixel in the three colours.</li>
+      </ul></dd>
+      <dt>Watch for</dt>
+      <dd>This task is open-ended. Agree on one or two extensions and compare each against the base model with the Task 3 measure.</dd>
+    </dl>
+  </div>
+
+  <div class="task">
+    <span class="num">Task 6</span>
+    <h3>Written protocol</h3>
+    <dl>
+      <dt>Asked</dt>
+      <dd>Document the findings. The spec gives no length, language, template or deadline.</dd>
+      <dt>Likely content</dt>
+      <dd>Model description, implementation choices and every interpretation you made where the spec is silent, validation plots from Tasks 1 and 2, the measure and Monte Carlo setup, experiment results, extensions, discussion of limits.</dd>
+    </dl>
+  </div>
+
+  <p>Any language or simulator with agent-based modelling and animated output is allowed. The spec names Python, MATLAB, Java, NetLogo and AnyLogic as examples.</p>
+</section>
+
+<section id="open">
+  <h2>What the spec leaves open</h2>
+  <p>These points change the simulation results and are not decided in the PDF. They are good questions for the kick-off meeting.</p>
+  <ol class="q">
+    <li><strong>Can an agent choose a cell that another agent is standing on?</strong>The spec only gives a rule for several agents wanting the same cell. If occupied cells are allowed as targets, the move has to fail somehow. If they are excluded, an agent surrounded on all sides needs a "stay" rule, which contradicts "the agent always wants to move".</li>
+    <li><strong>Can an agent move into a cell that is being vacated in the same step?</strong>If yes, a queue moves forward like a train. If no, gaps travel backward through the queue. Both are simultaneous updates, and they give different flow rates.</li>
+    <li><strong>Are diagonal moves around wall corners allowed?</strong>With the Moore neighbourhood an agent can slip diagonally between two walls that touch only at a corner. The same question applies to the floor field.</li>
+    <li><strong>How long is a time step in seconds?</strong>The spec only says equidistant. At a walking speed of about 1.3&nbsp;m/s, one 0.5&nbsp;m step would be roughly 0.4&nbsp;s, but that is an assumption. Diagonal steps cover 0.71&nbsp;m in the same time. Ask whether results in steps are enough.</li>
+    <li><strong>What exactly is "escape-robustness"?</strong>A property of the floor plan, measured as evacuation time? Or stability of that time under changed conditions? The answer shapes Tasks 3 and 4.</li>
+    <li><strong>Which ranges of k, ξ and crowd size are expected?</strong>And is there a reference result to validate against, for example from the Tanimoto paper?</li>
+    <li><strong>What is meant by "interface file format"?</strong>Any documented format such as CSV, or a specific one?</li>
+    <li><strong>Formal frame.</strong>Deadline, length and language of the protocol, whether code is handed in, whether there is a final presentation, and how far Task 5 should go.</li>
+  </ol>
+  <div class="note">
+    <span class="tag">Source paper</span>
+    <p>Tanimoto, Hagishima, Tanaka (2010): Study of bottleneck effect at an emergency evacuation exit using cellular automata model, mean field approximation analysis, and game theory. Physica A. <a href="https://doi.org/10.1016/j.physa.2010.08.032">doi.org/10.1016/j.physa.2010.08.032</a>. Skimming its model section before the meeting will answer some of the questions above.</p>
+  </div>
+</section>
+
+<footer>Based on the three-page project specification "Building Escape". Formulas and task wording follow the PDF. Passages marked as interpretation, ideas or hypotheses are additions and should be confirmed with the supervisor.</footer>
+
+</div>
+
+<script>
+(function () {
+  // ---------- Static floor field demo ----------
+  var MAP = [
+    "############",
+    "#.....#....#",
+    "#.....#....#",
+    "#.....#....E",
+    "#..........#",
+    "#.....#....#",
+    "#.....#....#",
+    "#.....#....#",
+    "############"
+  ];
+  var R = MAP.length, C = MAP[0].length, CS = 40;
+  var S, sweep, changed, done, timer = null, finalMax = 1, totalSweeps = 0;
+  var svg = document.getElementById("sff-svg");
+  var statusEl = document.getElementById("sff-status");
+  var arrowsEl = document.getElementById("sff-arrows");
+  var playBtn = document.getElementById("sff-play");
+  var stepBtn = document.getElementById("sff-step");
+  svg.setAttribute("viewBox", "0 0 " + (C * CS) + " " + (R * CS));
+
+  function init() {
+    S = MAP.map(function (row) {
+      return row.split("").map(function (ch) { return ch === "E" ? 0 : Infinity; });
+    });
+    sweep = 0; changed = {}; done = false;
+  }
+  function get(i, j) { return (i < 0 || j < 0 || i >= R || j >= C) ? Infinity : S[i][j]; }
+  function pass() {
+    var q = [], i, j;
+    for (i = 0; i < R; i++) for (j = 0; j < C; j++) {
+      if (MAP[i][j] !== ".") continue;
+      var o = Math.min(get(i + 1, j), get(i - 1, j), get(i, j + 1), get(i, j - 1)) + 0.5;
+      var d = Math.min(get(i + 1, j + 1), get(i - 1, j + 1), get(i + 1, j - 1), get(i - 1, j - 1)) + Math.SQRT1_2;
+      var v = Math.min(o, d);
+      if (v < S[i][j] - 1e-9) q.push([i, j, v]);
+    }
+    changed = {};
+    q.forEach(function (e) { S[e[0]][e[1]] = e[2]; changed[e[0] + "," + e[1]] = true; });
+    if (q.length === 0) done = true; else sweep++;
+    return q.length;
+  }
+  function diff(a, b) { return (isFinite(a) && isFinite(b)) ? a - b : null; }
+  function draw(n) {
+    var h = "", i, j, x, y, v;
+    var arrows = arrowsEl.checked;
+    for (i = 0; i < R; i++) for (j = 0; j < C; j++) {
+      x = j * CS; y = i * CS; v = S[i][j];
+      var ch = MAP[i][j];
+      if (ch === "#") { h += '<rect class="wall" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '"/>'; continue; }
+      if (ch === "E") {
+        h += '<rect class="exit" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '"/>';
+        h += '<text class="onexit" x="' + (x + CS / 2) + '" y="' + (y + CS / 2) + '">0</text>';
+        continue;
+      }
+      h += '<rect class="floor" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '"/>';
+      if (!isFinite(v)) continue;
+      h += '<rect class="heat" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '" fill-opacity="' + (0.06 + 0.5 * v / finalMax).toFixed(3) + '"/>';
+      if (arrows) {
+        var gi = diff(v, get(i - 1, j)); if (gi === null) gi = diff(get(i + 1, j), v); if (gi === null) gi = 0;
+        var gj = diff(v, get(i, j - 1)); if (gj === null) gj = diff(get(i, j + 1), v); if (gj === null) gj = 0;
+        var dx = -gj, dy = -gi, len = Math.sqrt(dx * dx + dy * dy);
+        if (len > 1e-9) {
+          dx /= len; dy /= len;
+          var cx = x + CS / 2, cy = y + CS / 2, L = 12;
+          var x2 = cx + dx * L, y2 = cy + dy * L;
+          h += '<line class="arr" x1="' + (cx - dx * L).toFixed(1) + '" y1="' + (cy - dy * L).toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+          var px = -dy, py = dx, hb = 7, hw = 4.5;
+          h += '<polygon class="arrh" points="' +
+            (x2 + dx * 3).toFixed(1) + ',' + (y2 + dy * 3).toFixed(1) + ' ' +
+            (x2 - dx * hb + px * hw).toFixed(1) + ',' + (y2 - dy * hb + py * hw).toFixed(1) + ' ' +
+            (x2 - dx * hb - px * hw).toFixed(1) + ',' + (y2 - dy * hb - py * hw).toFixed(1) + '"/>';
+        }
+      } else {
+        h += '<text x="' + (x + CS / 2) + '" y="' + (y + CS / 2) + '">' + v.toFixed(1) + '</text>';
+      }
+      if (changed[i + "," + j]) h += '<rect class="chg" x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '"/>';
+    }
+    svg.innerHTML = h;
+    if (done) statusEl.textContent = "Finished after " + sweep + " passes. Another pass changes nothing.";
+    else if (sweep === 0) statusEl.textContent = "Start: exit = 0, every other cell = ∞.";
+    else statusEl.textContent = "Pass " + sweep + ": " + n + " cell" + (n === 1 ? "" : "s") + " updated.";
+    stepBtn.disabled = done;
+    playBtn.disabled = done && !timer;
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = "Play"; }
+  function runToEnd() { while (!done) pass(); changed = {}; }
+
+  init(); runToEnd();
+  totalSweeps = sweep;
+  finalMax = 0;
+  S.forEach(function (row) { row.forEach(function (v) { if (isFinite(v) && v > finalMax) finalMax = v; }); });
+  draw(0);
+
+  document.getElementById("sff-reset").addEventListener("click", function () { stop(); init(); draw(0); });
+  stepBtn.addEventListener("click", function () { stop(); var n = pass(); draw(n); });
+  playBtn.addEventListener("click", function () {
+    if (timer) { stop(); draw(0); return; }
+    if (done) return;
+    playBtn.textContent = "Pause";
+    timer = setInterval(function () {
+      var n = pass();
+      if (done) stop();
+      draw(n);
+    }, 320);
+  });
+  arrowsEl.addEventListener("change", function () { draw(0); });
+
+  // ---------- k demo ----------
+  // Distance differences (m) to the agent's cell, exit far away to the right, 8-direction metric.
+  var a = 0.5 * (Math.SQRT2 - 1);
+  var DS = [[0.5 + a, a, -0.5 + a], [0.5, null, -0.5], [0.5 + a, a, -0.5 + a]];
+  var nb = document.getElementById("nb"), side = document.getElementById("nb-side");
+  var kSl = document.getElementById("k-slider"), kOut = document.getElementById("k-out");
+  function pct(p) { return (p * 100 < 0.95 && p > 0 ? "<1" : (p * 100).toFixed(0)) + "%"; }
+  function drawK() {
+    var k = parseFloat(kSl.value), sum = 0, w = [], r, c;
+    for (r = 0; r < 3; r++) { w.push([]); for (c = 0; c < 3; c++) { var x = DS[r][c] === null ? 0 : Math.exp(-k * (DS[r][c] + 0.5)); w[r].push(x); sum += x; } }
+    var h = "";
+    for (r = 0; r < 3; r++) for (c = 0; c < 3; c++) {
+      if (DS[r][c] === null) { h += '<div class="me">agent</div>'; continue; }
+      var p = w[r][c] / sum;
+      h += '<div><i style="opacity:' + (0.6 * p).toFixed(3) + '"></i><b>' + pct(p) + '</b><small>' + (DS[r][c] > 0 ? "+" : "−") + Math.abs(DS[r][c]).toFixed(2) + ' m</small></div>';
+    }
+    nb.innerHTML = h;
+    var straight = w[1][2] / sum, fwd = (w[0][2] + w[1][2] + w[2][2]) / sum, sidew = (w[0][1] + w[2][1]) / sum, back = (w[0][0] + w[1][0] + w[2][0]) / sum;
+    side.innerHTML =
+      '<div class="row"><span>Straight toward the exit</span><span>' + pct(straight) + '</span></div>' +
+      '<div class="row"><span>Any of the three forward cells</span><span>' + pct(fwd) + '</span></div>' +
+      '<div class="row"><span>Sideways</span><span>' + pct(sidew) + '</span></div>' +
+      '<div class="row"><span>Any of the three backward cells</span><span>' + pct(back) + '</span></div>';
+    kOut.textContent = "k = " + k.toFixed(1);
+  }
+  kSl.addEventListener("input", drawK);
+  drawK();
+
+  // ---------- xi demo ----------
+  var xiSl = document.getElementById("xi-slider"), xiOut = document.getElementById("xi-out"), bars = document.getElementById("xi-bars");
+  function mu(n, xi) { return 1 - Math.pow(1 - xi, n) - n * xi * Math.pow(1 - xi, n - 1); }
+  function drawXi() {
+    var xi = parseFloat(xiSl.value), h = "", n;
+    for (n = 2; n <= 8; n++) {
+      var m = Math.max(0, Math.min(1, mu(n, xi)));
+      h += '<span>n = ' + n + '</span><div class="track"><div class="fill" style="width:' + (m * 100).toFixed(1) + '%"></div></div><span>' + (m * 100).toFixed(0) + '%</span>';
+    }
+    bars.innerHTML = h;
+    xiOut.textContent = "ξ = " + xi.toFixed(2);
+  }
+  xiSl.addEventListener("input", drawXi);
+  drawXi();
+})();
+</script>
+
+</body></html>
