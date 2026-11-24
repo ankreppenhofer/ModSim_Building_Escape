@@ -1,0 +1,16 @@
+# Decision log
+
+Newest on top. One row per decision. "Source" = meeting note, supervisor email, or PR.
+If a decision is reversed, don't delete it — add a new row and mark the old one ~~struck through~~.
+
+| Date | Decision | Why | Who / Source |
+|---|---|---|---|
+| 2026-11-24 | Raw simulation output (per-run data, animations) stays out of git in `output/`; small final results (summary tables, report figures) are committed in `results/` | Git keeps every file version forever; GitHub rejects files > 100 MB; raw output can be regenerated from code + seed | Maxi |
+| 2026-11-24 | AI use is documented per PR in the PR template's *AI use* section | Issue #40 requires disclosure throughout the project | Maxi |
+| 2026-11-24 | First draft by 2026-12-11 (soft deadline); then Hannah reviews, meeting the week after | _not recorded_ | Team |
+| 2026-11-24 | Maxi organizes the next meeting with Hannah via email | _not recorded_ | Team |
+| 2026-11-24 | Tasks are assigned one after another, depending on who has time | _not recorded_ | Team |
+| 2026-11-24 | Python only; plots with Python packages, no external UI (fancier visualisation possibly later) | _not recorded_ | Team |
+| 2026-11-24 | Only Anne merges; every PR needs approval from a human teammate | _not recorded_ | Team |
+| 2026-11-24 | Maxi starts with Task 1 (maps + static floor field) — milestone [Task 1](https://github.com/ankreppenhofer/ModSim_Building_Escape/milestone/1), issues #1–#6 | _not recorded_ | Team |
+| 2026-11-24 | Project context lives in this repo (`docs/`), tasks in GitHub Issues | One place everyone can find and update | Team |
