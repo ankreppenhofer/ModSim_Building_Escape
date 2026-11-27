@@ -33,12 +33,20 @@ Anyone takes an open task when they have time and assigns themselves to its issu
 
 The six spec tasks are [milestones](https://github.com/ankreppenhofer/ModSim_Building_Escape/milestones); work items are GitHub Issues within them.
 
+## Setup
+
+```
+pip install -r requirements.txt
+```
+
 ## Where things are
 
 | What | Where |
 |---|---|
 | Assignment, guide, papers | [`documents/`](documents/) |
 | Report (Overleaf project) | [Overleaf](https://www.overleaf.com/project/6afef6940e2975ab43dfb5e2) |
+| Code (Python package) | [`building_escape/`](building_escape/) — run scripts from the repo root with `python -m building_escape.<script>` |
+| Floor plans (model input) | [`maps/`](maps/) |
 | Decisions (what, why, who) | [`docs/decisions.md`](docs/decisions.md) |
 | Supervisor emails & feedback (summaries) | [`docs/supervisor.md`](docs/supervisor.md) |
 | Questions for the supervisor | [`docs/open-questions.md`](docs/open-questions.md) |
