@@ -1,6 +1,6 @@
 """Static floor field (SFF): walking distance in metres from every cell to the nearest exit (issue #3).
 
-Also: saving/loading as .npz (issue #4).
+Also: saving/loading as .npz (issue #4) and the vector field towards the exits (issue #6).
 """
 import math                     # sqrt for the diagonal step length
 
@@ -65,3 +65,30 @@ def load_floor_field(path):
     """Read a .npz file written by save_floor_field; returns (grid, field)."""
     with np.load(path) as archive:                # closes the file again after reading
         return archive["grid"], archive["field"]
+
+
+def compute_exit_directions(grid, field):
+    """Arrow towards the exits for every floor cell: (down, right) components in m, NaN on walls and exits (issue #6).
+
+    Negative values point the other way: down < 0 = up, right < 0 = left.
+
+    Uses the assignment's differences S[i,j] - S[i-1,j] and S[i,j] - S[i,j-1], with the sign reversed
+    so the arrows point to smaller distances, i.e. towards the exits.
+    """
+    padded = np.pad(field, 1, constant_values=np.inf)  # ring of inf around the map: every cell has 4 straight neighbours
+    centre = padded[1:-1, 1:-1]                         # the field itself, same shape as grid
+    down = -difference_with_wall_fallback(centre, previous=padded[:-2, 1:-1], following=padded[2:, 1:-1])
+    right = -difference_with_wall_fallback(centre, previous=padded[1:-1, :-2], following=padded[1:-1, 2:])
+    not_floor = grid != FLOOR
+    down[not_floor] = np.nan                            # no arrows on walls and exits
+    right[not_floor] = np.nan
+    return down, right
+
+
+def difference_with_wall_fallback(centre, previous, following):
+    """Assignment's difference S[i,j] - S[previous]; if the previous cell is a wall, use S[following] - S[i,j]."""
+    with np.errstate(invalid="ignore"):                 # inf - inf on wall cells gives NaN; those cells are dropped later
+        backward = centre - previous                    # as in the assignment: S[i,j] - S[i-1,j] or S[i,j] - S[i,j-1]
+        forward = following - centre                    # fallback when the previous cell is a wall (decision 2026-11-27)
+    difference = np.where(np.isfinite(backward), backward, forward)
+    return np.where(np.isfinite(difference), difference, 0.0)  # both neighbours walls: no movement along this axis
