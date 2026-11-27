@@ -1,4 +1,7 @@
-"""Static floor field (SFF): walking distance in metres from every cell to the nearest exit (issue #3)."""
+"""Static floor field (SFF): walking distance in metres from every cell to the nearest exit (issue #3).
+
+Also: saving/loading as .npz (issue #4).
+"""
 import math                     # sqrt for the diagonal step length
 
 import numpy as np              # the floor field is a 2D numpy matrix, same shape as the map
@@ -51,3 +54,14 @@ def neighbour_value(field, row, col):
     height, width = field.shape
     inside_map = 0 <= row < height and 0 <= col < width  # True if row is 0..height-1 and col is 0..width-1
     return field[row, col] if inside_map else np.inf
+
+
+def save_floor_field(path, grid, field):
+    """Write the map matrix and its floor field into one .npz file (NumPy archive)."""
+    np.savez(path, grid=grid, field=field)        # stored under the names "grid" and "field"; inf is kept exactly
+
+
+def load_floor_field(path):
+    """Read a .npz file written by save_floor_field; returns (grid, field)."""
+    with np.load(path) as archive:                # closes the file again after reading
+        return archive["grid"], archive["field"]
