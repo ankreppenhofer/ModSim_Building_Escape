@@ -15,7 +15,7 @@ Initial list taken from the "What the spec leaves open" section of
 - [ ] **Cycles:** Three or more agents moving in a ring (A→B→C→A). Allowed?
 
 ### Model rules
-- [ ] **Diagonal corner-cutting:** Are diagonal moves between two walls touching only at a corner allowed? Same question for the floor-field computation.
+- [ ] **Diagonal corner-cutting:** Are diagonal moves between two walls touching only at a corner allowed? Same question for the floor-field computation. Current code: allowed, as in the spec (see `decisions.md`, 2026-11-24).
 - [ ] **Time step:** How long is one step in seconds, or are results in steps enough? (~0.4 s at 1.3 m/s, but diagonals cover 0.71 m.)
 
 ### Tasks / experiments

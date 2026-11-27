@@ -6,6 +6,7 @@ If a decision is reversed, don't delete it — add a new row and mark the old on
 | Date | Decision | Why | Who / Source |
 |---|---|---|---|
 | 2026-11-28 | Anyone takes an open task when they have time and assigns themselves to its issues (replaces "tasks are assigned one after another") | So work gets started | Anne |
+| 2026-11-24 | Static floor field follows the assignment literally: diagonal steps always count, also between two walls touching only at a corner (interim, until the open question on corner-cutting is answered) | The assignment defines the SFF over all 8 neighbours without exceptions; changing it later only affects `shortest_distance_via_neighbours` in `building_escape/floor_field.py` | Maxi |
 | 2026-11-24 | All code in the package folder `building_escape/` in the repo root (no `src/`); scripts run from the repo root with `python -m building_escape.<script>` | Imports work without an install step for everyone (IntelliJ, terminal, Codex, Claude); keeps code separate from docs and data | Maxi |
 | 2026-11-24 | Raw simulation output (per-run data, animations) stays out of git in `output/`; small final results (summary tables, report figures) are committed in `results/` | Git keeps every file version forever; GitHub rejects files > 100 MB; raw output can be regenerated from code + seed | Maxi |
 | 2026-11-24 | AI use is documented per PR in the PR template's *AI use* section | Issue #40 requires disclosure throughout the project | Maxi |
