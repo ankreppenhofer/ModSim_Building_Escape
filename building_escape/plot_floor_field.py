@@ -29,8 +29,10 @@ def plot_floor_field_heatmap(grid, field, title, path):
     height, width = grid.shape
     extent = (0, width * CELL_SIZE_M, height * CELL_SIZE_M, 0)  # axes in metres, row 0 at the top like the PNG
     fig, ax = plt.subplots(figsize=(8, 6))
-    floor_field = np.ma.masked_where(grid != FLOOR, field)      # only floor cells get a colour from the scale
+    unreachable = (grid == FLOOR) & ~np.isfinite(field)
+    floor_field = np.ma.masked_where((grid != FLOOR) | unreachable, field)
     image = ax.imshow(floor_field, cmap="viridis", extent=extent)
+    ax.imshow(np.ma.masked_where(~unreachable, unreachable), cmap=ListedColormap(["lightgrey"]), extent=extent)
     draw_walls_and_exits(ax, grid, extent)
     fig.colorbar(image, ax=ax, label="walking distance to the nearest exit [m]")
     ax.set_xlabel("x [m]")
