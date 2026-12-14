@@ -18,3 +18,6 @@ If a decision is reversed, don't delete it — add a new row and mark the old on
 | 2026-11-24 | Only Anne merges; every PR needs approval from a human teammate | _not recorded_ | Team |
 | 2026-11-24 | Maxi starts with Task 1 (maps + static floor field) — milestone [Task 1](https://github.com/ankreppenhofer/ModSim_Building_Escape/milestone/1), issues #1–#6 | _not recorded_ | Team |
 | 2026-11-24 | Project context lives in this repo (`docs/`), tasks in GitHub Issues | One place everyone can find and update | Team |
+| 2026-12-14 | Agents are placed only on floor cells with a finite static field value, so an exit is reachable | Spec says "white floor pixel"; the issue requires a reachable exit | Issue #7 |
+| 2026-12-14 | Zero agents is a valid count | The spec defines N as a natural number and sets no minimum | Issue #7 |
+| 2026-12-14 | Agents are placed uniformly at random over the eligible cells, without replacement | Spec: "random coordinate" and "spots can only be occupied once" | Issue #7 |
