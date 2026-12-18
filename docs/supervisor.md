@@ -16,6 +16,10 @@ _Logged by: Maxi_
 - **Left to us:** if the occupant gets blocked (e.g. A loses a conflict with C while B targets A's cell),
   "think about what happens if A gets blocked and choose what happens." See [open questions](open-questions.md).
 
+## 2026-12-16 — meeting with Hannah (mail)
+_Logged by: David_
+-postponed the meeting with Hannah from the 17.12. to the 22.12
+
 <!-- Template:
 ## YYYY-MM-DD — <subject> (email | meeting)
 _Logged by: <name>_
