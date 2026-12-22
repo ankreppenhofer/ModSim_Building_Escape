@@ -3,9 +3,12 @@
 For a cell (i, j) and each neighbour offset (a, b) in the Moore neighbourhood:
     P[a, b] = exp(-k * S[i+a, j+b])
 Walls (S = inf) and cells outside the map get weight 0. The weights are normalised to probabilities.
-The current cell is never a candidate, so an agent always moves.
+The current cell is never a candidate, so an agent always chooses a neighbour to move to.
 """
 import numpy as np
+
+# 1 allows diagonal steps between two walls that touch at a corner, 0 forbids them.
+CORNER_CUTTING = 0
 
 NEIGHBOUR_OFFSETS = (
     (-1, -1), (-1, 0), (-1, 1),
@@ -31,6 +34,10 @@ def movement_probabilities(field, row, col, k):
     for index, (row_step, col_step) in enumerate(NEIGHBOUR_OFFSETS):
         next_row, next_col = row + row_step, col + col_step
         if 0 <= next_row < height and 0 <= next_col < width:
+            if row_step != 0 and col_step != 0 and not CORNER_CUTTING:
+                # The two cells the diagonal step passes between must both be open.
+                if not (np.isfinite(field[next_row, col]) and np.isfinite(field[row, next_col])):
+                    continue
             values[index] = field[next_row, next_col]
     usable = np.isfinite(values)
     if not usable.any():
